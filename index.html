@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <!-- CSP: lock the renderer down. webviews load their own remote origins; the
+       renderer document itself only loads local scripts/styles. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self';" />
+  <title>GroomTrack Cockpit</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ===================== LOGIN ===================== -->
+  <div id="login" class="login-overlay">
+    <form id="login-form" class="login-card" autocomplete="off">
+      <div class="brand">GroomTrack <span>Cockpit</span></div>
+      <div class="login-sub">Sign in to load your assigned companies</div>
+      <label>Email<input id="login-email" type="email" required autofocus /></label>
+      <label>Password<input id="login-password" type="password" required /></label>
+      <button id="login-btn" type="submit">Sign in</button>
+      <div id="login-error" class="login-error" hidden></div>
+      <div id="login-hint" class="login-hint"></div>
+    </form>
+  </div>
+
+  <!-- ===================== APP ===================== -->
+  <div id="app" hidden>
+    <!-- Top bar: identity + ticker + controls -->
+    <header class="topbar">
+      <div class="who">
+        <span id="who-name" class="who-name"></span>
+        <span id="who-role" class="badge"></span>
+      </div>
+
+      <div class="ticker-wrap" id="ticker-wrap" title="New leads &amp; SLA breaches across your accounts">
+        <div class="ticker" id="ticker"><span class="ticker-empty">Loading leads…</span></div>
+      </div>
+
+      <div class="topctrl">
+        <span id="data-mode" class="chip">…</span>
+        <span id="mic-chip" class="chip">Mic: …</span>
+        <button id="btn-cols" class="btn">Cols: 3</button>
+        <button id="btn-fullscreen" class="btn" title="Full screen (F11)">⛶ Full screen</button>
+        <button id="btn-listen" class="btn">Listen to all</button>
+        <button id="btn-muteall" class="btn">Mute all</button>
+        <span id="live-label" class="live-label"></span>
+        <button id="btn-logout" class="btn btn-ghost">Sign out</button>
+      </div>
+    </header>
+
+    <!-- Pane grid -->
+    <main id="grid" class="grid cols-3"></main>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+:root {
+  --bg: #11131a;
+  --panel: #1b1e29;
+  --panel-2: #232735;
+  --line: #2c3142;
+  --text: #e7e9f0;
+  --muted: #8b91a7;
+  --accent: #6c5ce7;
+  --live: #2ecc71;
+  --new: #4aa3ff;
+  --sev1: #f1c40f;
+  --sev2: #e67e22;
+  --sev3: #e74c3c;
+}
+
+* { box-sizing: border-box; }
+/* The HTML `hidden` attribute must always win. Elements like .login-overlay set
+   `display: flex`, which would otherwise override the UA `[hidden]{display:none}`
+   rule and leave the overlay permanently on top of the app. */
+[hidden] { display: none !important; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.4 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  overflow: hidden;
+}
+button { font: inherit; cursor: pointer; }
+
+/* ---------------- Login ---------------- */
+.login-overlay {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(1200px 600px at 50% -10%, #1d2030, var(--bg));
+  z-index: 50;
+}
+.login-card {
+  width: 360px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 14px;
+  padding: 28px; display: flex; flex-direction: column; gap: 12px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.45);
+}
+.brand { font-size: 22px; font-weight: 700; }
+.brand span { color: var(--accent); }
+.login-sub { color: var(--muted); margin-bottom: 8px; }
+.login-card label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+.login-card input {
+  background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
+  border-radius: 8px; padding: 10px; font-size: 14px;
+}
+#login-btn {
+  margin-top: 6px; background: var(--accent); color: #fff; border: 0;
+  border-radius: 8px; padding: 11px; font-weight: 600;
+}
+#login-btn:disabled { opacity: .6; cursor: default; }
+.login-error { color: var(--sev3); font-size: 13px; }
+.login-hint { color: var(--muted); font-size: 11.5px; margin-top: 4px; white-space: pre-line; }
+
+/* ---------------- Top bar ---------------- */
+.topbar {
+  height: 52px; flex: 0 0 auto; display: flex; align-items: center; gap: 14px;
+  padding: 0 14px; background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.who { display: flex; align-items: center; gap: 8px; min-width: 180px; }
+.who-name { font-weight: 600; }
+.badge {
+  font-size: 11px; text-transform: uppercase; letter-spacing: .04em;
+  background: var(--panel-2); border: 1px solid var(--line); color: var(--muted);
+  padding: 2px 7px; border-radius: 999px;
+}
+.topctrl { display: flex; align-items: center; gap: 8px; }
+.btn {
+  background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+  border-radius: 8px; padding: 7px 10px;
+}
+.btn:hover { border-color: var(--accent); }
+.btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-ghost { background: transparent; }
+.chip {
+  font-size: 11.5px; color: var(--muted); background: var(--panel-2);
+  border: 1px solid var(--line); border-radius: 999px; padding: 4px 9px; white-space: nowrap;
+}
+.chip.mic-ok { color: var(--live); }
+.chip.mic-bad { color: var(--sev3); }
+.chip.mode-live { color: var(--live); }
+.chip.mode-mixed { color: var(--sev1); }
+.chip.mode-demo { color: var(--new); }
+.live-label { color: var(--live); font-size: 12px; min-width: 80px; }
+
+/* ---------------- Ticker ---------------- */
+.ticker-wrap {
+  flex: 1; overflow: hidden; height: 34px; display: flex; align-items: center;
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px;
+  position: relative;
+}
+.ticker {
+  display: flex; gap: 26px; white-space: nowrap; padding-left: 100%;
+  animation: marquee 38s linear infinite;
+}
+.ticker-wrap:hover .ticker { animation-play-state: paused; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.tick {
+  display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
+  font-size: 12.5px;
+}
+.tick .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+.tick.new .dot { background: var(--new); }
+.tick.sev1 .dot { background: var(--sev1); }
+.tick.sev2 .dot { background: var(--sev2); }
+.tick.sev3 .dot { background: var(--sev3); }
+.tick .co { color: var(--muted); }
+.tick .tag { font-weight: 700; }
+.tick.new .tag { color: var(--new); }
+.tick.sev1 .tag { color: var(--sev1); }
+.tick.sev2 .tag { color: var(--sev2); }
+.tick.sev3 .tag { color: var(--sev3); }
+.ticker-empty { color: var(--muted); font-size: 12.5px; padding-left: 8px; }
+
+/* ---------------- App shell ---------------- */
+/* Full-height flex column so the grid fills every pixel below the top bar.
+   Without this #app is auto-height and the grid's percentage height collapses,
+   leaving the panes short with dead space underneath. */
+#app { height: 100%; display: flex; flex-direction: column; min-height: 0; }
+
+/* ---------------- Grid & panes ---------------- */
+.grid {
+  flex: 1 1 auto; min-height: 0; display: grid; gap: 8px; padding: 8px;
+  grid-auto-rows: 1fr;
+}
+.grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+.grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.grid.focus-mode { grid-template-columns: 1fr !important; }
+.grid.focus-mode .pane:not(.maximized) { display: none; }
+
+.pane {
+  display: flex; flex-direction: column; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 10px; overflow: hidden; min-height: 0;
+}
+.pane.live { border-color: var(--live); box-shadow: 0 0 0 1px var(--live) inset; }
+.pane.flash { animation: flash 1.1s ease; }
+@keyframes flash {
+  0%, 100% { box-shadow: none; }
+  20%, 60% { box-shadow: 0 0 0 3px var(--accent) inset; }
+}
+.pane-head {
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+  background: var(--panel-2); border-bottom: 1px solid var(--line); flex: 0 0 auto;
+}
+.pane-state { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); flex: 0 0 auto; }
+.pane-state.loading { background: var(--sev1); }
+.pane-state.ready { background: var(--live); }
+.pane-label { font-weight: 600; font-size: 13px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pane-count {
+  font-size: 11px; color: var(--muted); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 999px; padding: 1px 7px;
+}
+.pane-count.breach { color: #fff; background: var(--sev3); border-color: var(--sev3); }
+.pane-act { background: transparent; border: 1px solid var(--line); color: var(--text); border-radius: 7px; padding: 4px 8px; font-size: 12px; }
+.pane-act:hover { border-color: var(--accent); }
+.pane-act.take.on { background: var(--live); border-color: var(--live); color: #08210f; font-weight: 700; }
+.pane-body { flex: 1; min-height: 0; position: relative; }
+.pane-body webview { width: 100%; height: 100%; border: 0; display: flex; }

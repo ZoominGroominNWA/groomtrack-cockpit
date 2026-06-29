@@ -1,0 +1,60 @@
+{
+  "name": "groomtrack-cockpit",
+  "version": "0.3.0",
+  "description": "GroomTrack Cockpit — a GroomTrack-authenticated Electron desktop app for scheduling agents: up to 6 isolated MoeGo company sessions side-by-side, centralized call audio focus, and a live lead/SLA ticker.",
+  "author": "GroomTrack LLC",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/smoke.js",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac dmg"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "io.groomtrack.cockpit",
+    "productName": "GroomTrack Cockpit",
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer.js",
+      "index.html",
+      "styles.css",
+      "config.sample.json",
+      "lib/**/*",
+      "build/icon.*"
+    ],
+    "extraResources": [],
+    "publish": {
+      "provider": "generic",
+      "url": "https://groomtrackpro.com/public/updates/",
+      "channel": "latest"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "GroomTrack Cockpit"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "build/icon.png",
+      "category": "public.app-category.business"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.9"
+  }
+}

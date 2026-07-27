@@ -82,6 +82,11 @@ button { font: inherit; cursor: pointer; }
 }
 .chip.mic-ok { color: var(--live); }
 .chip.mic-bad { color: var(--sev3); }
+.update-chip {
+  color: #fff; background: var(--accent); border-color: var(--accent);
+  cursor: pointer; font-weight: 600;
+}
+.update-chip:hover { filter: brightness(1.1); }
 .chip.mode-live { color: var(--live); }
 .chip.mode-mixed { color: var(--sev1); }
 .chip.mode-demo { color: var(--new); }

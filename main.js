@@ -97,6 +97,12 @@ function setupAutoUpdate() {
       log('downloaded ' + (i && i.version) + ' — installs on quit');
       try { if (mainWindow) mainWindow.webContents.send('update:ready', i && i.version); } catch (_) {}
     });
+    // Renderer's "restart to apply" chip. Registered here (not registerIpc) so it
+    // only exists when the updater does; in dev the chip never shows anyway.
+    ipcMain.handle('update:restart', () => {
+      log('restart-to-apply clicked');
+      try { autoUpdater.quitAndInstall(); } catch (e) { log('quitAndInstall failed: ' + (e && e.message)); }
+    });
     autoUpdater.on('error', (e) => log('error: ' + (e && (e.stack || e.message || e))));
     autoUpdater.checkForUpdatesAndNotify();
     // Re-check every 6h for long-running sessions.
@@ -263,7 +269,7 @@ function registerIpc() {
   });
 
   ipcMain.handle('meta:info', async () => ({
-    version: '0.4.1',
+    version: '0.4.2',
     authMode: config.authMode,
     pollIntervalMs: config.poll.leadsIntervalMs
   }));

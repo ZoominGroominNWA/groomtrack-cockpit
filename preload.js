@@ -8,7 +8,7 @@
 
 const { contextBridge, ipcRenderer } = require('electron');
 
-const VERSION = '0.4.1'; // keep in sync with package.json + main.js meta:info
+const VERSION = '0.4.2'; // keep in sync with package.json + main.js meta:info
 
 contextBridge.exposeInMainWorld('cockpit', {
   version: VERSION,
@@ -41,6 +41,17 @@ contextBridge.exposeInMainWorld('cockpit', {
 
   meta: {
     info: () => ipcRenderer.invoke('meta:info')
+  },
+
+  updates: {
+    // Fires when a new version finished downloading (packaged builds only).
+    onReady: (cb) => {
+      const handler = (_e, version) => cb(version);
+      ipcRenderer.on('update:ready', handler);
+      return () => ipcRenderer.removeListener('update:ready', handler);
+    },
+    // Quit + install the downloaded update immediately.
+    restart: () => ipcRenderer.invoke('update:restart')
   },
 
   win: {

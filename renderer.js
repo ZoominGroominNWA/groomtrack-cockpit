@@ -89,6 +89,27 @@ $('btn-logout').addEventListener('click', async () => {
   showLogin();
 });
 
+// Update-ready chip: a new version downloaded in the background (packaged builds
+// only). Two-step click so an agent can't accidentally bounce the app mid-call:
+// first click arms "Restart now?", second click (within 5s) quits + installs.
+C.updates.onReady((version) => {
+  const chip = $('update-chip');
+  chip.dataset.label = `⬆ ${version ? 'v' + version + ' ' : 'Update '}ready — restart to apply`;
+  chip.textContent = chip.dataset.label;
+  chip.hidden = false;
+});
+$('update-chip').addEventListener('click', () => {
+  const chip = $('update-chip');
+  if (chip.dataset.armed) {
+    chip.textContent = 'Restarting…';
+    C.updates.restart();
+    return;
+  }
+  chip.dataset.armed = '1';
+  chip.textContent = '⟳ Restart now? (click again)';
+  setTimeout(() => { delete chip.dataset.armed; chip.textContent = chip.dataset.label; }, 5000);
+});
+
 // Keyboard: F11 toggles OS full screen; Esc restores a maximized pane, or
 // failing that, leaves OS full screen.
 window.addEventListener('keydown', (e) => {

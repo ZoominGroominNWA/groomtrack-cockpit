@@ -8,7 +8,7 @@
 
 const { contextBridge, ipcRenderer } = require('electron');
 
-const VERSION = '0.4.0'; // keep in sync with package.json + main.js meta:info
+const VERSION = '0.4.1'; // keep in sync with package.json + main.js meta:info
 
 contextBridge.exposeInMainWorld('cockpit', {
   version: VERSION,

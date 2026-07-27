@@ -119,7 +119,7 @@ app.whenReady().then(() => {
   // Dedicated session for GroomTrack API calls so the LFSES cookie persists
   // and lives ONLY in main (never in a renderer-reachable place).
   const apiSession = session.fromPartition('persist:groomtrack-api');
-  provider = makeProvider(config, { apiSession });
+  provider = makeProvider(config, { apiSession, userDataPath: app.getPath('userData') });
 
   grantMedia(session.defaultSession);
   registerIpc();
@@ -238,8 +238,32 @@ function registerIpc() {
     return { companyId, ...result };
   });
 
+  // Per-company agent notes ("post-its"). Same security boundary as data:leads:
+  // main rejects any company the signed-in user isn't assigned to, and the
+  // provider/backend enforces the shared-vs-private visibility rules.
+  ipcMain.handle('notes:list', async (_e, { companyId }) => {
+    if (!currentUser) return { companyId, notes: [], error: 'Not signed in' };
+    if (!assignedTo(currentUser, companyId)) return { companyId, notes: [], error: 'Access denied' };
+    const result = await provider.listNotes(currentUser, companyId);
+    return { companyId, ...result };
+  });
+
+  ipcMain.handle('notes:save', async (_e, { companyId, note }) => {
+    if (!currentUser) return { ok: false, error: 'Not signed in' };
+    if (!assignedTo(currentUser, companyId)) return { ok: false, error: 'Access denied' };
+    try { return await provider.saveNote(currentUser, companyId, note || {}); }
+    catch (err) { return { ok: false, error: err.message, code: err.code || null }; }
+  });
+
+  ipcMain.handle('notes:delete', async (_e, { companyId, id }) => {
+    if (!currentUser) return { ok: false, error: 'Not signed in' };
+    if (!assignedTo(currentUser, companyId)) return { ok: false, error: 'Access denied' };
+    try { return await provider.deleteNote(currentUser, companyId, id); }
+    catch (err) { return { ok: false, error: err.message, code: err.code || null }; }
+  });
+
   ipcMain.handle('meta:info', async () => ({
-    version: '0.3.0',
+    version: '0.4.0',
     authMode: config.authMode,
     pollIntervalMs: config.poll.leadsIntervalMs
   }));

@@ -93,12 +93,9 @@ button { font: inherit; cursor: pointer; }
   background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px;
   position: relative;
 }
-.ticker {
-  display: flex; gap: 26px; white-space: nowrap; padding-left: 100%;
-  animation: marquee 38s linear infinite;
-}
-.ticker-wrap:hover .ticker { animation-play-state: paused; }
-@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+/* Static strip (marquee removed for now — it scrolled too fast). Items render
+   most-severe-first, so what's clipped on the right is the least urgent. */
+.ticker { display: flex; gap: 26px; white-space: nowrap; padding-left: 8px; }
 .tick {
   display: inline-flex; align-items: center; gap: 7px; cursor: pointer;
   font-size: 12.5px;
@@ -160,3 +157,135 @@ button { font: inherit; cursor: pointer; }
 .pane-act.take.on { background: var(--live); border-color: var(--live); color: #08210f; font-weight: 700; }
 .pane-body { flex: 1; min-height: 0; position: relative; }
 .pane-body webview { width: 100%; height: 100%; border: 0; display: flex; }
+
+/* ---------------- Company notes: 📝 button, list popover, post-its ---------- */
+.pane-act.notes { position: relative; }
+.pane-act.notes .nbadge {
+  position: absolute; top: -7px; right: -7px; background: var(--accent); color: #fff;
+  font-size: 10px; font-weight: 700; border-radius: 999px; padding: 0 5px; line-height: 15px;
+  border: 2px solid var(--panel-2);
+}
+.pane-act.notes .nbadge:empty { display: none; }
+
+.notes-pop {
+  position: fixed; width: 290px; max-height: 420px; display: flex; flex-direction: column;
+  background: var(--panel); border: 1px solid var(--accent); border-radius: 12px;
+  box-shadow: 0 18px 50px rgba(0,0,0,.55); z-index: 900; overflow: hidden;
+}
+.np-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+  background: var(--panel-2); border-bottom: 1px solid var(--line); }
+.np-title { font-weight: 600; font-size: 13px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-x { background: transparent; border: 0; color: var(--muted); font-size: 15px; padding: 2px 4px; }
+.np-x:hover { color: var(--text); }
+.np-body { overflow-y: auto; padding: 6px 0 4px; }
+.np-cat { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--muted); padding: 8px 14px 3px; display: flex; align-items: center; gap: 6px; }
+.np-cat::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.np-item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+  background: transparent; border: 0; color: var(--text); padding: 7px 14px; font-size: 13px; }
+.np-item:hover { background: var(--panel-2); }
+.np-item .sq { width: 10px; height: 10px; border-radius: 3px; flex: 0 0 auto; }
+.np-item .t { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.np-item .lock { font-size: 11px; }
+.np-item .when { font-size: 10.5px; color: var(--muted); }
+.np-empty { color: var(--muted); font-size: 12.5px; padding: 10px 14px; }
+.np-error { color: var(--sev1); }
+.np-new { margin: 8px 12px 10px; background: transparent; color: var(--accent);
+  border: 1px dashed var(--accent); border-radius: 8px; padding: 7px; font-size: 12.5px;
+  width: calc(100% - 24px); }
+.np-new:hover { background: rgba(108,92,231,.12); }
+
+.postit {
+  position: fixed; width: 250px; min-height: 190px; max-width: 340px;
+  display: flex; flex-direction: column; z-index: 1000;
+  border-radius: 4px 4px 10px 4px;
+  box-shadow: 0 14px 34px rgba(0,0,0,.5), 0 2px 6px rgba(0,0,0,.3);
+  color: #2b2610;
+}
+.postit.c-yellow { background: linear-gradient(180deg,#ffef9e,#fbe470); }
+.postit.c-pink   { background: linear-gradient(180deg,#ffc9dc,#ff9ec2); }
+.postit.c-blue   { background: linear-gradient(180deg,#bfe3ff,#93cdfa); }
+.postit.c-green  { background: linear-gradient(180deg,#c9f2c0,#a3e59a); }
+.postit::after { /* curled corner */
+  content: ""; position: absolute; right: 0; bottom: 0; width: 0; height: 0;
+  border-style: solid; border-width: 0 0 16px 16px;
+  border-color: transparent transparent rgba(0,0,0,.18) transparent;
+  border-bottom-right-radius: 6px;
+}
+.pi-bar { display: flex; align-items: center; gap: 6px; padding: 7px 9px 4px;
+  cursor: grab; user-select: none; }
+.pi-bar:active { cursor: grabbing; }
+.pi-grip { color: rgba(0,0,0,.35); font-size: 11px; letter-spacing: 2px; }
+.pi-title { flex: 1; min-width: 0; font-weight: 700; font-size: 13px; background: transparent;
+  border: 0; color: inherit; outline: none; }
+.pi-title::placeholder { color: rgba(0,0,0,.35); }
+.pi-btn { background: transparent; border: 0; color: rgba(0,0,0,.45); font-size: 13px; padding: 1px 3px; }
+.pi-btn:hover { color: rgba(0,0,0,.8); }
+.pi-meta { display: flex; align-items: center; gap: 6px; padding: 0 10px 4px; }
+.pi-cat { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+  background: rgba(0,0,0,.12); border-radius: 999px; padding: 2px 8px; border: 0; color: inherit; cursor: pointer; }
+.pi-cat:hover { outline: 1px dashed rgba(0,0,0,.4); }
+.pi-cat-edit { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+  background: rgba(255,255,255,.55); border: 1px solid rgba(0,0,0,.3); border-radius: 999px;
+  padding: 2px 8px; width: 130px; outline: none; color: #2b2610; }
+.pi-vis { font-size: 10px; font-weight: 700; background: rgba(0,0,0,.12); border: 0; color: inherit;
+  border-radius: 999px; padding: 2px 8px; cursor: pointer; }
+.pi-vis:hover:not(:disabled) { outline: 1px dashed rgba(0,0,0,.4); }
+.pi-vis:disabled { cursor: default; opacity: .75; }
+.pi-co { font-size: 10.5px; color: rgba(0,0,0,.5); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: right; }
+.pi-body { flex: 1; resize: none; background: transparent; border: 0; outline: none;
+  font: 13px/1.45 "Segoe Print","Comic Sans MS",cursive; color: inherit; padding: 4px 12px 8px; min-height: 100px; }
+.pi-body::placeholder { color: rgba(0,0,0,.35); }
+.pi-foot { display: flex; align-items: center; gap: 5px; padding: 0 10px 8px; }
+.pi-dot { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.25); padding: 0; }
+.pi-dot.c-yellow { background: #fbe470; } .pi-dot.c-pink { background: #ff9ec2; }
+.pi-dot.c-blue { background: #93cdfa; }  .pi-dot.c-green { background: #a3e59a; }
+.pi-saved { margin-left: auto; font-size: 10px; color: rgba(0,0,0,.45); }
+.pi-saved.err { color: #a11212; font-weight: 700; }
+
+/* ---------------- Notes feature intro (one-time, v0.4.0) ---------------- */
+.intro-overlay {
+  position: fixed; inset: 0; z-index: 1200;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(10, 12, 18, .72);
+}
+.intro-card {
+  width: 460px; max-width: calc(100vw - 40px); max-height: calc(100vh - 60px);
+  overflow-y: auto;
+  background: var(--panel); border: 1px solid var(--accent); border-radius: 14px;
+  padding: 22px 24px; box-shadow: 0 24px 70px rgba(0,0,0,.55);
+}
+.intro-title { font-size: 19px; font-weight: 700; margin-bottom: 8px; }
+.intro-lead { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+.intro-demo {
+  background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+  padding: 8px; margin-bottom: 6px;
+}
+.intro-demo-head {
+  display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px;
+  pointer-events: none; /* it's an illustration, not controls */
+}
+.intro-demo-label { font-weight: 600; font-size: 13px; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.intro-demo-notes {
+  outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 7px;
+  animation: intro-pulse 1.4s ease-in-out infinite;
+}
+.intro-demo-hint { color: var(--accent); font-size: 12px; text-align: right; padding: 6px 4px 0; }
+@keyframes intro-pulse {
+  0%, 100% { outline-color: var(--accent); }
+  50% { outline-color: transparent; }
+}
+.intro-steps { margin: 12px 0 18px; padding-left: 20px; font-size: 13px; }
+.intro-steps li { margin-bottom: 8px; }
+.intro-ok {
+  width: 100%; background: var(--accent); color: #fff; border: 0;
+  border-radius: 8px; padding: 11px; font-weight: 600;
+}
+.intro-ok:hover { filter: brightness(1.08); }
+/* After dismissing the intro, the REAL 📝 buttons pulse briefly to hand off. */
+.pane-act.notes.intro-attn { animation: intro-attn 1s ease-in-out 3; }
+@keyframes intro-attn {
+  0%, 100% { box-shadow: none; }
+  50% { box-shadow: 0 0 0 4px rgba(108, 92, 231, .55); }
+}

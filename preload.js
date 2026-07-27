@@ -8,7 +8,7 @@
 
 const { contextBridge, ipcRenderer } = require('electron');
 
-const VERSION = '0.3.0'; // reconciled with package.json (was 0.2.0 in the original)
+const VERSION = '0.4.0'; // keep in sync with package.json + main.js meta:info
 
 contextBridge.exposeInMainWorld('cockpit', {
   version: VERSION,
@@ -25,6 +25,12 @@ contextBridge.exposeInMainWorld('cockpit', {
 
   data: {
     leads: (companyId) => ipcRenderer.invoke('data:leads', { companyId })
+  },
+
+  notes: {
+    list: (companyId) => ipcRenderer.invoke('notes:list', { companyId }),
+    save: (companyId, note) => ipcRenderer.invoke('notes:save', { companyId, note }),
+    remove: (companyId, id) => ipcRenderer.invoke('notes:delete', { companyId, id })
   },
 
   panes: {

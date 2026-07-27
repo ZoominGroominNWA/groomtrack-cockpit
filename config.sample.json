@@ -1,8 +1,11 @@
 {
   "_comment": "GroomTrack Cockpit config. On first run this sample is copied to <userData>/config.json and the app reads that local copy thereafter. NEVER commit a real config.json (it is gitignored). Blank moego.apiKeyBase64 => that company runs in MOCK mode; paste a Base64 'Basic' key to go live.",
 
-  "authMode": "local",
-  "_authMode_help": "'local' = self-contained demo auth + per-company MoeGo keys (the as-built v0.3.0 behavior). 'groomtrack' = authenticate against the GroomTrack backend; identity, company assignment, and MoeGo lead data all come from the server (no MoeGo key ever lives on this machine). The 'groomtrack' provider is scaffolded but NOT yet wired live.",
+  "configVersion": 2,
+  "_configVersion_help": "Config schema version. The app one-time-migrates an older install's config.json on launch (e.g. v1->v2 flipped the default authMode to 'groomtrack'). Don't hand-edit unless you know why.",
+
+  "authMode": "groomtrack",
+  "_authMode_help": "'groomtrack' (default) = authenticate against the GroomTrack backend at backend.baseUrl; identity, company assignment, and MoeGo lead data all come from the server (no MoeGo key ever lives on this machine). Sign in with your GroomTrack credentials. 'local' = self-contained demo auth + per-company MoeGo keys held in the main process (the as-built v0.3.0 behavior; demo logins alex@example.com / sam@example.com / jordan@example.com, password 'demo'). NOTE: this sample only seeds config.json on FIRST run — an existing install keeps whatever authMode is already in <userData>/config.json.",
 
   "backend": {
     "baseUrl": "https://groomtrackpro.com",

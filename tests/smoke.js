@@ -92,6 +92,55 @@ async function check(name, fn) {
     assert.strictEqual(a.leads[0].id, b.leads[0].id);
   });
 
+  console.log('Company notes (local store + visibility rules)');
+  // Isolated throwaway store so runs never touch a real userData notes file.
+  const os = require('os');
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cockpit-smoke-'));
+  const notesProvider = new LocalConfigProvider(config, { userDataPath: tmpDir });
+  const sam = await notesProvider.login('sam@example.com', 'demo');
+  let sharedNote, privateNote;
+  await check('create shared + private notes', async () => {
+    sharedNote = (await notesProvider.saveNote(alex, 'co-downtown', {
+      category: 'Pricing', title: 'Deshed is $25', body: 'Not $20.', color: 'blue'
+    })).note;
+    privateNote = (await notesProvider.saveNote(alex, 'co-downtown', {
+      category: 'Reminders', title: 'My shorthand', visibility: 'private'
+    })).note;
+    assert(sharedNote.id && sharedNote.visibility === 'shared' && sharedNote.mine);
+    assert(privateNote.visibility === 'private');
+  });
+  await check('author sees both; another user sees only shared', async () => {
+    const mine = await notesProvider.listNotes(alex, 'co-downtown');
+    assert.strictEqual(mine.notes.length, 2);
+    const theirs = await notesProvider.listNotes(sam, 'co-downtown');
+    assert.strictEqual(theirs.notes.length, 1);
+    assert.strictEqual(theirs.notes[0].id, sharedNote.id);
+    assert.strictEqual(theirs.notes[0].mine, false);
+  });
+  await check('non-author can edit a shared note but not flip visibility', async () => {
+    const upd = await notesProvider.saveNote(sam, 'co-downtown', { ...sharedNote, body: 'Updated by Sam' });
+    assert.strictEqual(upd.note.body, 'Updated by Sam');
+    let threw = false;
+    try { await notesProvider.saveNote(sam, 'co-downtown', { ...sharedNote, visibility: 'private' }); }
+    catch (_) { threw = true; }
+    assert(threw, 'expected visibility change to be rejected');
+  });
+  await check('another user cannot touch a private note', async () => {
+    let threw = false;
+    try { await notesProvider.saveNote(sam, 'co-downtown', { ...privateNote, body: 'hacked' }); }
+    catch (_) { threw = true; }
+    assert(threw, 'expected private update to be rejected');
+    threw = false;
+    try { await notesProvider.deleteNote(sam, 'co-downtown', privateNote.id); }
+    catch (_) { threw = true; }
+    assert(threw, 'expected private delete to be rejected');
+  });
+  await check('delete removes the note', async () => {
+    await notesProvider.deleteNote(alex, 'co-downtown', sharedNote.id);
+    const left = await notesProvider.listNotes(alex, 'co-downtown');
+    assert.strictEqual(left.notes.length, 1);
+  });
+
   console.log('');
   if (failures) { console.error(`SMOKE FAILED — ${failures} check(s) failed`); process.exit(1); }
   console.log('SMOKE PASSED — all checks green');

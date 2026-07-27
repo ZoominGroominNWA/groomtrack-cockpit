@@ -1,6 +1,6 @@
 {
   "name": "groomtrack-cockpit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "GroomTrack Cockpit — a GroomTrack-authenticated Electron desktop app for scheduling agents: up to 6 isolated MoeGo company sessions side-by-side, centralized call audio focus, and a live lead/SLA ticker.",
   "author": "GroomTrack LLC",
   "license": "UNLICENSED",

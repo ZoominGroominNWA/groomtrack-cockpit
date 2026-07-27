@@ -52,6 +52,50 @@
     <main id="grid" class="grid cols-3"></main>
   </div>
 
+  <!-- One-time "what's new" intro for the notes feature (v0.4.0). Shown after the
+       first sign-in on this version; dismissing stamps localStorage. -->
+  <div class="intro-overlay" id="notes-intro" hidden>
+    <div class="intro-card">
+      <div class="intro-title">✨ New: Company notes</div>
+      <p class="intro-lead">Keep each company's playbook — pricing quirks, phone scripts,
+        booking rules — right where you work, as movable post-it notes.</p>
+
+      <div class="intro-demo">
+        <div class="intro-demo-head">
+          <span class="pane-state ready"></span>
+          <span class="intro-demo-label">Zoomin' Groomin' Phoenix</span>
+          <span class="pane-count">3</span>
+          <button class="pane-act take" tabindex="-1">Take call</button>
+          <button class="pane-act notes intro-demo-notes" tabindex="-1">📝<span class="nbadge">2</span></button>
+          <button class="pane-act" tabindex="-1">🔇</button>
+          <button class="pane-act" tabindex="-1">⤢</button>
+        </div>
+        <div class="intro-demo-hint">↑ every pane now has a <b>📝 notes</b> button</div>
+      </div>
+
+      <ol class="intro-steps">
+        <li>Click <b>📝</b> on a company's pane to see its notes, grouped by <b>category</b>.</li>
+        <li>Click a note's title and it pops up as a <b>post-it you can drag anywhere</b> — even over the panes. Edit it right on the note; it saves as you type.</li>
+        <li>Click the <b>category chip</b> on a post-it to change it or type a brand-new category.</li>
+        <li>Each note is <b>👥 Shared</b> with everyone on that company, or <b>🔒 Only me</b> — flip it on the note.</li>
+      </ol>
+
+      <button id="notes-intro-ok" class="intro-ok">Got it — show me the button</button>
+    </div>
+  </div>
+
+  <!-- Company notes: the per-pane list popover (repositioned per company) and the
+       category-autocomplete source. Post-it windows are created dynamically. -->
+  <div class="notes-pop" id="notes-pop" hidden>
+    <div class="np-head">
+      <span class="np-title" id="np-title">Notes</span>
+      <button class="np-x" id="np-close" title="Close">✕</button>
+    </div>
+    <div class="np-body" id="np-body"></div>
+    <button class="np-new" id="np-new">＋ New note…</button>
+  </div>
+  <datalist id="note-cat-suggest"></datalist>
+
   <script src="renderer.js"></script>
 </body>
 </html>
